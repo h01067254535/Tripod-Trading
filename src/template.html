@@ -1,7 +1,7 @@
 <title>트라이팟 신호판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 :root{
   --ink:#111b1e; --ink-2:#33474d; --ink-3:#67797f;
@@ -125,6 +125,41 @@ footer b{color:var(--ink-2);font-weight:500}
 .stale{background:var(--crit-soft);border:1px solid var(--crit);border-radius:3px;padding:13px 16px;
        font-size:13px;color:var(--crit);font-weight:600;line-height:1.6}
 .stale b{font-family:var(--mono)}
+
+/* ── 실시간 시세 ─────────────────────────── */
+.live{background:var(--panel);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);
+      padding:16px 18px 14px}
+.lhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.live h2{font-size:15px}
+.lmeta{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);
+       flex-wrap:wrap;justify-content:flex-end}
+.lpill{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;padding:3px 8px;
+       border-radius:2px;background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+.lpill.on{background:var(--ok-soft);color:var(--ok)}
+.lpill.warn{background:var(--warn-soft);color:var(--warn)}
+.lpill.crit{background:var(--crit-soft);color:var(--crit)}
+.lgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.lgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}}
+.qi{min-width:0}
+.qn{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3)}
+.qv{display:block;font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.3;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.qv.long{font-size:15.5px;letter-spacing:-.02em}
+@media (max-width:640px){.qv{font-size:18px}}
+.qc{display:block;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.q-up{color:var(--ok)}.q-dn{color:var(--crit)}.q-flat{color:var(--ink-3)}
+.ldist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;
+       padding-top:13px;border-top:1px solid var(--line)}
+@media (max-width:640px){.ldist{grid-template-columns:1fr;gap:10px}}
+.ld{border-left:2px solid var(--line);padding-left:11px}
+.ld.ok{border-color:var(--ok)}.ld.warn{border-color:var(--warn)}.ld.crit{border-color:var(--crit)}
+.ld .ln{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+        color:var(--ink-3)}
+.ld .lv{font-family:var(--mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.ld .lx{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.lcap{margin:12px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 
 <div class="wrap">
@@ -142,6 +177,26 @@ footer b{color:var(--ink-2);font-weight:500}
   </header>
 
   <div id="stale" hidden></div>
+
+  <section class="live" aria-labelledby="live-h">
+    <div class="lhd">
+      <div>
+        <div class="eyebrow">실시간 시세 · 표시용</div>
+        <h2 id="live-h">지금 시장</h2>
+      </div>
+      <div class="lmeta"><span class="lpill" id="l-pill">불러오는 중</span><span id="l-age">–</span></div>
+    </div>
+    <div class="lgrid" id="l-grid">
+      <div class="qi"><span class="qn">QQQ</span><span class="qv">–</span><span class="qc q-flat">–</span></div>
+      <div class="qi"><span class="qn">QLD</span><span class="qv">–</span><span class="qc q-flat">–</span></div>
+      <div class="qi"><span class="qn">TQQQ</span><span class="qv">–</span><span class="qc q-flat">–</span></div>
+      <div class="qi"><span class="qn">NDX</span><span class="qv">–</span><span class="qc q-flat">–</span></div>
+      <div class="qi"><span class="qn">VIX</span><span class="qv">–</span><span class="qc q-flat">–</span></div>
+    </div>
+    <div class="ldist" id="l-dist"></div>
+    <p class="lcap" id="l-cap">시세를 불러오는 중입니다.</p>
+    <div class="sr" id="l-live" role="status" aria-live="polite"></div>
+  </section>
 
   <section class="verdict" id="verdict">
     <div>
@@ -400,5 +455,144 @@ $('#caution').innerHTML = DATA.caution || '';
       font-family="var(--mono)" font-size="10" fill="var(--ink-3)">${C[i].d.slice(0,4)}.${C[i].d.slice(4,6)}</text>`;
   });
   svg.innerHTML=out;
+})();
+
+/* ── 실시간 시세 ─────────────────────────────────────────────────
+   quotes.json 은 GitHub Actions 가 5분마다 갱신한다(실패하면 직전 파일 유지).
+   아래 판정은 종가로만 바뀌므로, 이 구역은 "지금이 종가라면"을 계산해 보여주는
+   참고용이다. 파일이 없거나 못 읽어도 나머지 페이지는 그대로 동작한다. */
+(function(){
+  const ORDER = [['QQQ','QQQ'],['QLD','QLD'],['TQQQ','TQQQ'],['^NDX','NDX'],['^VIX','VIX']];
+  const MARKET_KO = {open:'장중', pre:'프리마켓', after:'애프터마켓', closed:'장 마감'};
+  const P = DATA.params;
+  let timer=null, tries=0, lastAnn='', lastAnnAt=0;
+
+  const ageText = m => { const t = Math.max(0, Math.round(m));
+    return t < 1 ? '방금' : (t < 60 ? t+'분 전' : Math.floor(t/60)+'시간 '+(t%60)+'분 전'); };
+  const num = v => (v==null || isNaN(v)) ? '–' : fmt(v, 2);
+
+  function pill(cls, label){ $('#l-pill').className = 'lpill ' + cls; $('#l-pill').textContent = label; }
+
+  function status(ageMin, market){
+    const live = market==='open' || market==='pre' || market==='after';
+    if (!live){
+      if (ageMin > 3*24*60) return ['crit', '갱신 중단 의심'];
+      return ['', MARKET_KO[market] || '장 마감'];
+    }
+    if (ageMin > 60) return ['crit', (MARKET_KO[market]||'') + ' · 1시간 넘게 갱신 없음'];
+    if (ageMin > 15) return ['warn', (MARKET_KO[market]||'') + ' · 15분 넘게 갱신 없음'];
+    return ['on', MARKET_KO[market] || ''];
+  }
+
+  function legs(map){
+    if (!map['^NDX']) return '';
+    const px = map['^NDX'].price;
+    const rows = [];
+
+    // 1) 250일선 이격 — 마지막 종가 하나를 현재가로 바꿔 계산(= 산술평균이라 정확)
+    //    문턱까지의 거리는 아래 다리 카드와 같은 정의(이격 %p)로 표시한다.
+    const sma = DATA.sma + (px - DATA.ndx) / P.sma_window;
+    const gap = (px / sma - 1) * 100;
+    const toUp = P.band_up * 100 - gap;
+    const toDown = P.band_down * 100 - gap;
+    rows.push({
+      cls: gap > P.band_up*100 ? 'ok' : (gap < P.band_down*100 ? 'crit' : 'warn'),
+      ln: '250일선 이격', lv: sgn(gap, 2) + '%',
+      lx: `250일선 ${fmt(sma,0)} · 상승 문턱(+${(P.band_up*100).toFixed(0)}%)까지 ${sgn(toUp,2)}%p · 하락 문턱(${(P.band_down*100).toFixed(0)}%)까지 ${sgn(toDown,2)}%p`,
+    });
+
+    // 2) 52주 낙폭 — 고점을 넘어서면 낙폭은 0
+    const high = Math.max(DATA.high52, px);
+    const dd = (px / high - 1) * 100;
+    const thr = P.dd_threshold * 100;
+    rows.push({
+      cls: dd >= thr ? 'ok' : 'crit',
+      ln: '52주 고점 대비', lv: sgn(dd, 2) + '%',
+      lx: dd >= thr
+        ? `문턱(${thr}%)보다 ${fmt(thr-dd,2)}%p 위 · 고점 ${fmt(high,0)}`
+        : `문턱(${thr}%)을 ${fmt(dd-thr,2)}%p 지남 · 고점 ${fmt(high,0)}`,
+    });
+
+    // 3) VIX 10일 평균 — 마지막 종가를 현재 VIX 로 바꿔 계산
+    const vx = map['^VIX'];
+    const vma = vx ? DATA.vix_ma + (vx.price - DATA.vix_last) / P.vix_window : DATA.vix_ma;
+    rows.push({
+      cls: vma < P.vix_down_threshold ? 'ok' : (vma < P.vix_up_threshold ? 'warn' : 'crit'),
+      ln: 'VIX 10일 평균', lv: fmt(vma,2),
+      lx: vma < P.vix_up_threshold
+        ? `상승장 문턱 ${P.vix_up_threshold} 까지 ${fmt(P.vix_up_threshold-vma,2)}p`
+        : `상승장 문턱 ${P.vix_up_threshold} 초과 · 하락장으로 가려면 ${P.vix_down_threshold} 아래`,
+    });
+
+    return rows.map(r => `<div class="ld ${r.cls}"><span class="ln">${r.ln}</span>`
+      + `<span class="lv">${r.lv}</span><span class="lx">${r.lx}</span></div>`).join('');
+  }
+
+  function caption(map, d){
+    const base = `신호 기준일 ${dstr(DATA.asof)} 종가의 250일선·52주 고점·VIX10 에 지금 가격을 넣어 계산했습니다. `
+      + `표시용이며 신호는 종가로만 바뀝니다.`;
+    const ndx = map['^NDX'];
+    if (ndx && ndx.session && ndx.session !== DATA.asof)
+      return base + ` 시세 거래일 ${dstr(ndx.session)} — 신호는 다음 자동 실행에서 갱신됩니다.`;
+    return base;
+  }
+
+  function paint(d){
+    const map = {};
+    (d.quotes || []).forEach(q => { map[q.symbol] = q; });
+    $('#l-grid').innerHTML = ORDER.map(([sym, lab]) => {
+      const q = map[sym];
+      if (!q) return `<div class="qi"><span class="qn">${lab}</span><span class="qv">–</span><span class="qc q-flat">–</span></div>`;
+      const c = q.chg_pct, cls = c > 0 ? 'q-up' : (c < 0 ? 'q-dn' : 'q-flat');
+      const txt = c == null ? '–' : (c > 0 ? '+' : '') + c.toFixed(2) + '%';
+      const p = num(q.price);
+      return `<div class="qi"><span class="qn">${lab}</span><span class="qv${p.length>7?' long':''}">${p}</span>`
+        + `<span class="qc ${cls}">${txt}</span></div>`;
+    }).join('');
+
+    const ageMin = (Date.now() - Date.parse(d.updated_utc)) / 60000;
+    const st = status(ageMin, d.market);
+    pill(st[0], st[1]);
+    $('#l-age').textContent = '업데이트 ' + ageText(ageMin);
+    $('#l-dist').innerHTML = legs(map);
+    $('#l-cap').textContent = caption(map, d);
+
+    const ann = ORDER.map(([sym, lab]) => {
+      const q = map[sym];
+      return q ? `${lab} ${num(q.price)} ${q.chg_pct>0?'+':''}${q.chg_pct==null?'':q.chg_pct}%` : '';
+    }).filter(Boolean).join(', ');
+    if (ann && ann !== lastAnn && Date.now() - lastAnnAt > 45000){
+      lastAnn = ann; lastAnnAt = Date.now();
+      $('#l-live').textContent = '시세 갱신 — ' + ann;
+    }
+  }
+
+  function fail(){
+    tries++;
+    pill('warn', tries > 1 ? '시세 없음' : '불러오는 중…');
+    $('#l-age').textContent = tries > 1 ? '자동으로 다시 시도합니다' : '–';
+    if (tries > 1) $('#l-cap').textContent =
+      'quotes.json 을 읽지 못했습니다. 워크플로가 아직 한 번도 돌지 않았거나 잠시 막힌 상태입니다 — 자동 재시도 중.';
+  }
+
+  function schedule(ms){
+    clearTimeout(timer);
+    timer = setTimeout(load, document.hidden ? Math.max(ms, 120000) : ms);
+  }
+
+  async function load(){
+    try{
+      const r = await fetch('quotes.json?t=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (!d || !d.ok || !Array.isArray(d.quotes) || !d.quotes.length) throw new Error('형식 오류');
+      tries = 0; paint(d); schedule(60000);
+    }catch(e){
+      fail(); schedule(Math.min(300000, 60000 * Math.max(tries,1)));
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  load();
 })();
 </script>
