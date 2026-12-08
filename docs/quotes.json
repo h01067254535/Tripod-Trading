@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_utc": "2026-12-07T21:43:55Z",
- "updated_kst": "2026-12-08 06:43",
+ "updated_utc": "2026-12-08T00:54:25Z",
+ "updated_kst": "2026-12-08 09:54",
  "market": "after",
  "market_label": "애프터마켓",
  "ok": true,
@@ -52,7 +52,7 @@
    "price": 26454.18,
    "prev": 26895.39,
    "chg_pct": -1.64,
-   "asof": "2026-12-07T21:43:53Z",
+   "asof": "2026-12-07T22:15:59Z",
    "session": "20261207",
    "prev_session": "20261204",
    "source": "yahoo",
